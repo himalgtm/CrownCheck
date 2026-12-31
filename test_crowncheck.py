@@ -74,7 +74,7 @@ class FileTests(unittest.TestCase):
             saved = gpd.read_file(path / "review.gpkg")
             self.assertTrue(saved.geometry.equals(self.frame.geometry))
             self.assertEqual(saved.crs, self.frame.crs)
-            self.assertEqual(len((path / "pairs.csv").read_text().splitlines()), 3)
-            self.assertEqual((path / "report.html").read_text().count("<svg"), 2)
+            self.assertEqual(len((path / "pairs.csv").read_text(encoding="utf-8").splitlines()), 3)
+            self.assertEqual((path / "report.html").read_text(encoding="utf-8").count("<svg"), 2)
             with self.assertRaises(FileExistsError):
                 report.export(path)
