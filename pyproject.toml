@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crowncheck"
-version = "0.2.0"
+version = "0.2.1"
 description = "Review duplicate polygon predictions across overlapping imagery tiles"
 requires-python = ">=3.10"
 dependencies = ["shapely>=2,<3", "geopandas>=1,<2", "pandas>=2"]

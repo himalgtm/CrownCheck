@@ -1,5 +1,5 @@
 # CrownCheck
-Review tree crowns predicted on overlapping imagery tiles. Version 0.2.0. MIT licensed.
+Review tree crowns predicted on overlapping imagery tiles. Version 0.2.1. MIT licensed.
 
 ## Windows quick start
 Open PowerShell in the extracted directory containing pyproject.toml. Use Python 3.10 or newer. No GPU required.
@@ -60,3 +60,28 @@ Use `report.features` for the annotated layer and `report.summary()` for counts.
 | cc_review | At least one geometry, size, sliver, outlier or pair flag. |
 
 Shape scores alone do not establish segmentation errors. Calibrate thresholds for local tree forms and image resolution. Check outlier flags within comparable stands. A zero IQR makes the limits coincide. This version never repairs or merges input polygons.
+
+## Offline review in 0.2.1
+
+Open example.html or your generated report.html. Filter geometry checks by reason and exact cc_id. A crown can match multiple reasons. Reset clears both controls. Filters apply only to the first 100 flagged rows. The pair table stays independent and the CSV files contain all rows.
+
+## Controlled tile overlap benchmark
+
+Source: Ball, Jackson, Hickman and Koay (2023), [crown data, version 2](https://doi.org/10.5281/zenodo.8136161). Use Danum.gpkg, the manual reference layer. The data is separate from this package.
+
+From the project root with the editable install active, run in PowerShell with a fresh output directory.
+
+```powershell
+Invoke-WebRequest -Uri "https://zenodo.org/records/8136161/files/Danum.gpkg?download=1" -OutFile "H:\lib\Danum.gpkg"
+python benchmark.py "H:\lib\Danum.gpkg" review-danum
+```
+
+The script clips each of 833 reference polygons into north-south strips on a 75 m pitch with 3 m overlap, starting at the western extent. Fragments from the same source row define a true pair. The 1,082 fragments yield 249 known pairs. The script prints three comparisons and exports the 80% review. In QGIS, source_id links fragments to their original zero-based row.
+
+| Minimum coverage | True positives | False positives | Misses | Precision | Recall |
+|---|---:|---:|---:|---:|---:|
+| 60% | 154 | 1 | 95 | 99.4% | 61.8% |
+| 80% | 102 | 0 | 147 | 100% | 41.0% |
+| 90% | 88 | 0 | 161 | 100% | 35.3% |
+
+This measures recovery of simulated cuts in manual polygons. Even two fragments from the same tree can share only a narrow margin. Model errors, boundary jitter, different overlap widths and other sites may change the results. Evaluate independently labeled model predictions before selecting production thresholds.
