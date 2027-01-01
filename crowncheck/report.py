@@ -92,27 +92,18 @@ class Report:
                 fmt(r.cc_ratio),
                 fmt(r.cc_solid),
             ]
-            details.append("<tr>" + "".join(f"<td>{v}</td>" for v in values) + "</tr>")
+            tags = " ".join(key for key, value in [("geometry",r.cc_issue),("overlap",r.cc_hits),("small",r.cc_small),("sliver",r.cc_sliver),("outlier",r.cc_outlier)] if value)
+            details.append(f'<tr data-tags="{tags}">' + "".join(f"<td>{v}</td>" for v in values) + "</tr>")
         limits = (
             "Skipped with fewer than four usable polygons"
             if not self.fences
             else f"Expected area range {max(0, self.fences[0]):.2f} – {self.fences[1]:.2f} m²"
         )
-        return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>CrownCheck · Review</title><style>
-body{{font:16px/1.55 system-ui;color:#153a38;background:#f5f7f4;max-width:990px;margin:4% auto;padding:16px}}
-section{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:1px;background:#35605b}}
-section div{{background:#103e39;color:white;padding:17px}}section div:last-child{{background:#a7edcd;color:#133c34}}
-strong{{display:block;font-size:2em}}article{{overflow:auto}}table{{width:100%;text-align:left;background:white;border-collapse:collapse}}
-td,th{{border-bottom:1px solid #dde6e4;padding:12px}}th{{background:#e5ede8}}small{{color:#086960;letter-spacing:2px}}
-h2{{margin:32px 0 0}}p{{max-width:80ch}}td{{font-variant-numeric:tabular-nums}}
-</style><small>CROWNCHECK / 0.2.0</small><h1>Tree crown review</h1><section>{stats}</section>
-<p>Counts can overlap. Total flagged counts each row once. In QGIS filter review.gpkg by <code>cc_review = 1</code> and match IDs to cc_id.</p>
-<h2>Geometry checks</h2><p>Small under {self.min_area:g} m². Slivers at most {self.sliver_area:g} m² with aspect ratio ≥ {self.sliver_ratio:g}. {limits}. Unusable geometries are excluded from measurements.</p>
-<article><table><tr><th>ID</th><th>Review reason</th><th>Area (m²)</th><th>Circularity</th><th>Aspect</th><th>Solidity</th></tr>
-{"".join(details) or '<tr><td colspan="6">No flags</td></tr>'}</table></article>
-<p>Showing {len(details)} of {len(flagged)} flagged rows. All measurements are in quality.csv.</p>
-<h2>Cross-tile pairs</h2><p>At least {self.threshold:.1%} of the smaller footprint overlaps. IoU divides intersection by union. Each sketch uses its own scale. Verify pairs against imagery before editing.</p>
-<article><table><tr><th>Footprints</th><th>IDs</th><th>Coverage</th><th>IoU</th></tr>
-{"".join(rows) or '<tr><td colspan="4">No candidate pairs</td></tr>'}</table></article>
-<p>Showing {len(rows)} of {len(self.pairs)} pairs. See pairs.csv for all pairs.</p></html>"""
+        from .dashboard import page
+
+        return page.substitute(
+            stats=stats, details="".join(details), pairs="".join(rows),
+            total=len(flagged), count=len(details), shown=len(rows), n=len(self.pairs),
+            area=f"{self.min_area:g}", sliver=f"{self.sliver_area:g}",
+            ratio=f"{self.sliver_ratio:g}", limits=limits, threshold=f"{self.threshold:.1%}",
+        )
